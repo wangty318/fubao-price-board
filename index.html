@@ -27,6 +27,10 @@
   .fields input:focus { outline: none; border-color: var(--accent); }
   .fields input.flash { background: #fff7d6; }
   .meta { font-size: 12px; color: var(--muted); }
+  .stock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stock input, .stock .remain { padding: 8px 10px; font-size: 15px; text-align: center; }
+  .stock .remain { display: block; border: 1px dashed var(--line); border-radius: 6px; background: #f4f8f6; color: var(--accent); font-weight: 700; }
+  .stock .remain.out { background: #fdecea; color: var(--warn); }
   .imgwrap { position: relative; }
   .no { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; }
   .no-inline { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -64,7 +68,10 @@ const FIELDS = [
   { key: "name",  label: "商品名",   type: "text" },
   { key: "draft", label: "暫定金額", type: "number" },
   { key: "price", label: "定價",     type: "number" },
+  { key: "total", label: "總數",     type: "int", stock: true },
+  { key: "sold",  label: "賣出",     type: "int", stock: true },
 ];
+const isNum = t => t === "number" || t === "int";
 
 const $status = document.getElementById("status");
 const setStatus = (t, cls = "") => { $status.textContent = t; $status.className = "status " + cls; };
@@ -115,13 +122,24 @@ products.forEach((p, i) => {
     </div>
     <div class="fields">
       <div class="no-inline">No. ${no}</div>
-      ${FIELDS.map(f => `
+      ${FIELDS.filter(f => !f.stock).map(f => `
         <div>
           <label>${f.label}</label>
-          <input data-key="${f.key}" type="${f.type === "number" ? "text" : "text"}"
-                 ${f.type === "number" ? 'inputmode="decimal"' : ""}
+          <input data-key="${f.key}" type="text"
+                 ${isNum(f.type) ? 'inputmode="decimal"' : ""}
                  placeholder="${f.label}">
         </div>`).join("")}
+      <div class="stock">
+        ${FIELDS.filter(f => f.stock).map(f => `
+          <div>
+            <label>${f.label}</label>
+            <input data-key="${f.key}" type="text" inputmode="numeric" placeholder="0">
+          </div>`).join("")}
+        <div>
+          <label>剩下</label>
+          <output class="remain">–</output>
+        </div>
+      </div>
       <div class="meta"></div>
     </div>`;
   $list.appendChild(el);
@@ -131,9 +149,11 @@ products.forEach((p, i) => {
     const key = inp.dataset.key;
     inputs[p.id][key] = inp;
     if (key === "name" && p.name) inp.value = p.name;  // products.json 的預設名稱
+    if (key === "total" && p.total != null) inp.value = p.total;  // 預設總數（照片數量）
 
     let timer;
     inp.addEventListener("input", () => {
+      if (key === "total" || key === "sold") updateRemain(p.id);
       clearTimeout(timer);
       setStatus("輸入中…");
       timer = setTimeout(() => commit(p.id, key, inp), 600);
@@ -142,14 +162,29 @@ products.forEach((p, i) => {
   });
   el.querySelector("img").addEventListener("click", e => openLightbox(e.target.src));
 });
+products.forEach(p => updateRemain(p.id));
+
+// 剩下 = 總數 − 賣出（自動計算，不存資料庫）
+function updateRemain(id) {
+  const row = inputs[id];
+  const out = row.name.closest(".fields").querySelector(".remain");
+  const t = row.total.value.trim(), s = row.sold.value.trim();
+  if (t === "") { out.textContent = "–"; out.className = "remain"; return; }
+  const r = Number(t) - Number(s || 0);
+  if (Number.isNaN(r)) { out.textContent = "–"; out.className = "remain"; return; }
+  out.textContent = r <= 0 ? (r === 0 ? "0 售完" : r + " 超賣") : r;
+  out.className = "remain" + (r <= 0 ? " out" : "");
+}
 
 const lastSaved = {};
 async function commit(id, key, inp) {
   const raw = inp.value.trim();
-  const value = FIELDS.find(f => f.key === key).type === "number"
+  const type = FIELDS.find(f => f.key === key).type;
+  const value = isNum(type)
     ? (raw === "" ? null : Number(raw.replace(/,/g, "")))
     : raw;
   if (typeof value === "number" && Number.isNaN(value)) { setStatus("請輸入數字", "err"); return; }
+  if (type === "int" && value !== null && (!Number.isInteger(value) || value < 0)) { setStatus("數量請填 0 以上的整數", "err"); return; }
   const sig = id + key;
   if (lastSaved[sig] === value) return;
   lastSaved[sig] = value;
@@ -172,6 +207,7 @@ backend.subscribe((id, data) => {
     inp.classList.add("flash");
     setTimeout(() => inp.classList.remove("flash"), 800);
   });
+  updateRemain(id);
   if (data.updatedAt?.toDate) {
     row.name.closest(".fields").querySelector(".meta").textContent =
       "最後更新 " + data.updatedAt.toDate().toLocaleString("zh-TW", { hour12: false });

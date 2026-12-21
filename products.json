@@ -3,240 +3,280 @@
     "id": "p001",
     "no": "001",
     "image": "001.jpg",
-    "name": "Bao Family 拼圖方塊"
+    "name": "Bao Family 拼圖方塊",
+    "total": 1
   },
   {
     "id": "p002",
     "no": "002",
     "image": "002.jpg",
-    "name": "熊貓磁鐵"
+    "name": "熊貓磁鐵",
+    "total": 1
   },
   {
     "id": "p003",
     "no": "003",
     "image": "003.jpg",
-    "name": "《너를 만난 건 행운이었어》繪本"
+    "name": "《너를 만난 건 행운이었어》繪本",
+    "total": 1
   },
   {
     "id": "p004",
     "no": "004",
     "image": "004.jpg",
-    "name": "Bao Family 長滑鼠墊（月亮款）"
+    "name": "Bao Family 長滑鼠墊（月亮款）",
+    "total": 1
   },
   {
     "id": "p005",
     "no": "005",
     "image": "005.jpg",
-    "name": "Bao Family 長滑鼠墊（照片款）"
+    "name": "Bao Family 長滑鼠墊（照片款）",
+    "total": 1
   },
   {
     "id": "p006",
     "no": "006",
     "image": "006.jpg",
-    "name": "Bao Family 鐵盒＋零錢包"
+    "name": "Bao Family 鐵盒＋零錢包",
+    "total": 2
   },
   {
     "id": "p007",
     "no": "007",
     "image": "007.jpg",
-    "name": "福寶玩偶禮盒"
+    "name": "福寶玩偶禮盒",
+    "total": 1
   },
   {
     "id": "p008",
     "no": "008",
     "image": "008.jpg",
-    "name": "Lessey 隨機吊飾 ×2"
+    "name": "Lessey 隨機吊飾 ×2",
+    "total": 2
   },
   {
     "id": "p009",
     "no": "009",
     "image": "009.jpg",
-    "name": "熊貓小玩偶 ×2"
+    "name": "熊貓小玩偶 ×2",
+    "total": 2
   },
   {
     "id": "p010",
     "no": "010",
     "image": "010.jpg",
-    "name": "Bao Family 碗組"
+    "name": "Bao Family 碗組",
+    "total": 1
   },
   {
     "id": "p011",
     "no": "011",
     "image": "011.jpg",
-    "name": "冰淇淋吊飾"
+    "name": "冰淇淋吊飾",
+    "total": 1
   },
   {
     "id": "p012",
     "no": "012",
     "image": "012.jpg",
-    "name": "福寶相框磁鐵（隨機）"
+    "name": "福寶相框磁鐵（隨機）",
+    "total": 1
   },
   {
     "id": "p013",
     "no": "013",
     "image": "013.jpg",
-    "name": "福寶行李吊牌"
+    "name": "福寶行李吊牌",
+    "total": 1
   },
   {
     "id": "p014",
     "no": "014",
     "image": "014.jpg",
-    "name": "福寶全息卡 ×3"
+    "name": "福寶全息卡 ×3",
+    "total": 3
   },
   {
     "id": "p015",
     "no": "015",
     "image": "015.jpg",
-    "name": "Afternoon Nap 卡夾"
+    "name": "Afternoon Nap 卡夾",
+    "total": 1
   },
   {
     "id": "p016",
     "no": "016",
     "image": "016.jpg",
-    "name": "新羅免稅店 × Bao Family 照片卡組"
+    "name": "新羅免稅店 × Bao Family 照片卡組",
+    "total": 1
   },
   {
     "id": "p017",
     "no": "017",
     "image": "017.jpg",
-    "name": "福寶小卡（綠色包裝）"
+    "name": "福寶小卡（綠色包裝）",
+    "total": 1
   },
   {
     "id": "p018",
     "no": "018",
     "image": "018.jpg",
-    "name": "Coffee Bean 熊貓別針"
+    "name": "Coffee Bean 熊貓別針",
+    "total": 1
   },
   {
     "id": "p019",
     "no": "019",
     "image": "019.jpg",
-    "name": "Happy Birthday 徽章"
+    "name": "Happy Birthday 徽章",
+    "total": 1
   },
   {
     "id": "p020",
     "no": "020",
     "image": "020.jpg",
-    "name": "福寶壓克力吊飾 ×4"
+    "name": "福寶壓克力吊飾 ×4",
+    "total": 4
   },
   {
     "id": "p021",
     "no": "021",
     "image": "021.jpg",
-    "name": "福寶行李吊牌（8seconds 聯名）"
+    "name": "福寶行李吊牌（8seconds 聯名）",
+    "total": 1
   },
   {
     "id": "p022",
     "no": "022",
     "image": "022-v2.jpg",
-    "name": "福寶壓克力手機支架"
+    "name": "福寶壓克力手機支架",
+    "total": 4
   },
   {
     "id": "p023",
     "no": "023",
     "image": "023.jpg",
-    "name": "Laneige × Bao Family 掛繩吊飾 ×2"
+    "name": "Laneige × Bao Family 掛繩吊飾 ×2",
+    "total": 2
   },
   {
     "id": "p024",
     "no": "024",
     "image": "024-v2.jpg",
-    "name": "福寶壓克力吊飾（大頭）"
+    "name": "福寶壓克力吊飾（大頭）",
+    "total": 2
   },
   {
     "id": "p025",
     "no": "025",
     "image": "025-v2.jpg",
-    "name": "福寶壓克力吊飾（搖搖馬）"
+    "name": "福寶壓克力吊飾（搖搖馬）",
+    "total": 4
   },
   {
     "id": "p026",
     "no": "026",
     "image": "026-v2.jpg",
-    "name": "福寶壓克力鑰匙圈（大頭款）"
+    "name": "福寶壓克力鑰匙圈（大頭款）",
+    "total": 6
   },
   {
     "id": "p027",
     "no": "027",
     "image": "027.jpg",
-    "name": "月刊바오경향 ＋ 福寶紙模型（吉他款）"
+    "name": "月刊바오경향 ＋ 福寶紙模型（吉他款）",
+    "total": 1
   },
   {
     "id": "p028",
     "no": "028",
     "image": "028.jpg",
-    "name": "九九乘法表墊板 ＋ 福寶紙模型（直升機款）"
+    "name": "九九乘法表墊板 ＋ 福寶紙模型（直升機款）",
+    "total": 1
   },
   {
     "id": "p029",
     "no": "029",
     "image": "029.jpg",
-    "name": "睿寶輝寶團扇"
+    "name": "睿寶輝寶團扇",
+    "total": 1
   },
   {
     "id": "p030",
     "no": "030",
     "image": "030.jpg",
-    "name": "Bao Haus 明信片 ×2"
+    "name": "Bao Haus 明信片 ×2",
+    "total": 2
   },
   {
     "id": "p031",
     "no": "031",
     "image": "031.jpg",
-    "name": "福寶大貼紙 ×2"
+    "name": "福寶大貼紙 ×2",
+    "total": 2
   },
   {
     "id": "p032",
     "no": "032",
     "image": "032.jpg",
-    "name": "福寶 3D 光柵卡"
+    "name": "福寶 3D 光柵卡",
+    "total": 1
   },
   {
     "id": "p033",
     "no": "033",
     "image": "033.jpg",
-    "name": "Bao Family 底片貼紙"
+    "name": "Bao Family 底片貼紙",
+    "total": 1
   },
   {
     "id": "p034",
     "no": "034",
     "image": "034.jpg",
-    "name": "照片卡 ×3 ＋ 特別門票 ＋ 雷射門票"
+    "name": "照片卡 ×3 ＋ 特別門票 ＋ 雷射門票",
+    "total": 1
   },
   {
     "id": "p035",
     "no": "035",
     "image": "035.jpg",
-    "name": "Bao Family 綠色托特包"
+    "name": "Bao Family 綠色托特包",
+    "total": 1
   },
   {
     "id": "p036",
     "no": "036",
     "image": "036.jpg",
-    "name": "8seconds 白色托特包"
+    "name": "8seconds 白色托特包",
+    "total": 1
   },
   {
     "id": "p037",
     "no": "037",
     "image": "037.jpg",
-    "name": "Laneige 透明海灘包（愛寶）"
+    "name": "Laneige 透明海灘包（愛寶）",
+    "total": 1
   },
   {
     "id": "p038",
     "no": "038",
     "image": "038.jpg",
-    "name": "睿寶、輝寶 L 夾 ×2"
+    "name": "睿寶、輝寶 L 夾 ×2",
+    "total": 2
   },
   {
     "id": "p039",
     "no": "039",
     "image": "039.jpg",
-    "name": "愛寶與雙胞胎 L 夾 ×2"
+    "name": "愛寶與雙胞胎 L 夾 ×2",
+    "total": 2
   },
   {
     "id": "p040",
     "no": "040",
     "image": "040-v2.jpg",
-    "name": "福寶壓克力鑰匙圈（坐姿款）"
+    "name": "福寶壓克力鑰匙圈（坐姿款）",
+    "total": 1
   }
 ]
