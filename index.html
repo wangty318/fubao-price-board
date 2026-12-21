@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品定價共編</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --text: #222; --muted: #888;
+    --line: #e4e2dc; --accent: #2f6f5e; --warn: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); }
+  header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.ok { color: var(--accent); }
+  .status.err { color: var(--warn); }
+  .toolbar { display: flex; gap: 8px; align-items: center; }
+  .toolbar input { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .item { display: grid; grid-template-columns: 280px 1fr; gap: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .item img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fafafa; border-radius: 6px; cursor: zoom-in; }
+  .fields { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .fields input { width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid var(--line); border-radius: 6px; transition: border-color .2s, background .4s; }
+  .fields input:focus { outline: none; border-color: var(--accent); }
+  .fields input.flash { background: #fff7d6; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .imgwrap { position: relative; }
+  .no { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .no-inline { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out; }
+  #lightbox img { max-width: 95vw; max-height: 95vh; }
+  @media (max-width: 640px) {
+    .item { grid-template-columns: 1fr; }
+    .item img { aspect-ratio: auto; max-height: 360px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>商品定價共編</h1>
+  <div class="toolbar">
+    <input id="search" placeholder="搜尋編號或商品名…">
+    <span id="status" class="status">連線中…</span>
+  </div>
+</header>
+<main id="list"></main>
+<div id="lightbox"><img alt=""></div>
+
+<script type="module">
+/* ========= 1. 填入你的 Firebase 設定（Firebase Console → 專案設定 → 你的應用程式） ========= */
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+/* ========================================================================================= */
+
+const COLLECTION = "products";
+const FIELDS = [
+  { key: "name",  label: "商品名",   type: "text" },
+  { key: "draft", label: "暫定金額", type: "number" },
+  { key: "price", label: "定價",     type: "number" },
+];
+
+const $status = document.getElementById("status");
+const setStatus = (t, cls = "") => { $status.textContent = t; $status.className = "status " + cls; };
+
+// 商品清單：images/ 資料夾 + products.json
+const products = await fetch("products.json?" + Date.now()).then(r => r.json());
+
+// ---- 後端：Firebase 有設定就用 Firestore，否則退回本機 localStorage（單人測試用）----
+let backend;
+if (firebaseConfig.projectId) {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const db = fs.getFirestore(initializeApp(firebaseConfig));
+  backend = {
+    subscribe(cb) {
+      return fs.onSnapshot(fs.collection(db, COLLECTION),
+        snap => { snap.docChanges().forEach(c => cb(c.doc.id, c.doc.data())); setStatus("● 已同步", "ok"); },
+        err => setStatus("連線錯誤：" + err.code, "err"));
+    },
+    save(id, key, value) {
+      return fs.setDoc(fs.doc(db, COLLECTION, id),
+        { [key]: value, updatedAt: fs.serverTimestamp() }, { merge: true });
+    },
+  };
+} else {
+  const KEY = "price-board";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  backend = {
+    subscribe(cb) { Object.entries(load()).forEach(([id, d]) => cb(id, d)); setStatus("本機模式（未設定 Firebase，無法共編）", "err"); },
+    async save(id, key, value) { const all = load(); all[id] = { ...all[id], [key]: value }; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} },
+  };
+}
+
+// ---- 畫面 ----
+const $list = document.getElementById("list");
+const inputs = {}; // inputs[id][key] = <input>
+
+products.forEach((p, i) => {
+  const el = document.createElement("section");
+  el.className = "item";
+  el.dataset.id = p.id;
+  const no = p.no || String(i + 1).padStart(3, "0");
+  el.dataset.no = no;
+  el.innerHTML = `
+    <div class="imgwrap">
+      <img src="images/${p.image}" alt="" loading="lazy">
+      <span class="no">${no}</span>
+    </div>
+    <div class="fields">
+      <div class="no-inline">No. ${no}</div>
+      ${FIELDS.map(f => `
+        <div>
+          <label>${f.label}</label>
+          <input data-key="${f.key}" type="${f.type === "number" ? "text" : "text"}"
+                 ${f.type === "number" ? 'inputmode="decimal"' : ""}
+                 placeholder="${f.label}">
+        </div>`).join("")}
+      <div class="meta"></div>
+    </div>`;
+  $list.appendChild(el);
+
+  inputs[p.id] = {};
+  el.querySelectorAll("input").forEach(inp => {
+    const key = inp.dataset.key;
+    inputs[p.id][key] = inp;
+    if (key === "name" && p.name) inp.value = p.name;  // products.json 的預設名稱
+
+    let timer;
+    inp.addEventListener("input", () => {
+      clearTimeout(timer);
+      setStatus("輸入中…");
+      timer = setTimeout(() => commit(p.id, key, inp), 600);
+    });
+    inp.addEventListener("blur", () => { clearTimeout(timer); commit(p.id, key, inp); });
+  });
+  el.querySelector("img").addEventListener("click", e => openLightbox(e.target.src));
+});
+
+const lastSaved = {};
+async function commit(id, key, inp) {
+  const raw = inp.value.trim();
+  const value = FIELDS.find(f => f.key === key).type === "number"
+    ? (raw === "" ? null : Number(raw.replace(/,/g, "")))
+    : raw;
+  if (typeof value === "number" && Number.isNaN(value)) { setStatus("請輸入數字", "err"); return; }
+  const sig = id + key;
+  if (lastSaved[sig] === value) return;
+  lastSaved[sig] = value;
+  setStatus("儲存中…");
+  try { await backend.save(id, key, value); setStatus("● 已儲存", "ok"); }
+  catch (e) { setStatus("儲存失敗：" + (e.code || e.message), "err"); }
+}
+
+// 收到別人的修改：正在編輯的欄位不覆蓋，避免打字被蓋掉
+backend.subscribe((id, data) => {
+  const row = inputs[id];
+  if (!row) return;
+  FIELDS.forEach(({ key }) => {
+    if (!(key in data)) return;
+    const inp = row[key];
+    const v = data[key] ?? "";
+    lastSaved[id + key] = data[key];
+    if (document.activeElement === inp || String(inp.value) === String(v)) return;
+    inp.value = v;
+    inp.classList.add("flash");
+    setTimeout(() => inp.classList.remove("flash"), 800);
+  });
+  if (data.updatedAt?.toDate) {
+    row.name.closest(".fields").querySelector(".meta").textContent =
+      "最後更新 " + data.updatedAt.toDate().toLocaleString("zh-TW", { hour12: false });
+  }
+});
+
+// 搜尋
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".item").forEach(el => {
+    const hit = !q || el.dataset.no.includes(q) ||
+      inputs[el.dataset.id].name.value.toLowerCase().includes(q);
+    el.style.display = hit ? "" : "none";
+  });
+});
+
+// 放大圖
+const $lb = document.getElementById("lightbox");
+function openLightbox(src) { $lb.querySelector("img").src = src; $lb.style.display = "flex"; }
+$lb.addEventListener("click", () => ($lb.style.display = "none"));
+</script>
+</body>
+</html>
