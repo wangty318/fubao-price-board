@@ -27,6 +27,13 @@
   .fields input:focus { outline: none; border-color: var(--accent); }
   .fields input.flash { background: #fff7d6; }
   .meta { font-size: 12px; color: var(--muted); }
+  .section-head { max-width: 1000px; margin: 24px auto 0; padding: 0 16px; font-size: 18px; color: var(--accent); border-top: 2px solid var(--line); padding-top: 20px; }
+  .gift-list { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .gift-list .item { border-color: #e8d9b5; background: #fffdf6; }
+  .thumbs { display: flex; gap: 6px; margin-top: 6px; }
+  .thumbs img { width: 56px; height: 56px; aspect-ratio: 1; object-fit: cover; border-radius: 4px; border: 2px solid transparent; cursor: pointer; }
+  .thumbs img.on { border-color: var(--accent); }
+  .alias { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; }
   .stock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stock input, .stock .remain { padding: 8px 10px; font-size: 15px; text-align: center; }
   .stock .remain { display: block; border: 1px dashed var(--line); border-radius: 6px; background: #f4f8f6; color: var(--accent); font-weight: 700; }
@@ -109,19 +116,31 @@ if (firebaseConfig.projectId) {
 const $list = document.getElementById("list");
 const inputs = {}; // inputs[id][key] = <input>
 
-products.forEach((p, i) => {
+// 分區：一般商品在上，贈品在最下面
+const $giftHead = document.createElement("h2");
+$giftHead.className = "section-head";
+$giftHead.textContent = "🎁 贈品";
+const $gifts = document.createElement("div");
+$gifts.className = "gift-list";
+const ordered = [...products.filter(p => p.section !== "gift"), ...products.filter(p => p.section === "gift")];
+if (products.some(p => p.section === "gift")) { $list.after($giftHead); $giftHead.after($gifts); }
+
+ordered.forEach((p, i) => {
   const el = document.createElement("section");
   el.className = "item";
   el.dataset.id = p.id;
   const no = p.no || String(i + 1).padStart(3, "0");
-  el.dataset.no = no;
+  el.dataset.no = [no, ...(p.alias || [])].join(" ");
+  const imgs = p.images || [p.image];
   el.innerHTML = `
     <div class="imgwrap">
-      <img src="images/${p.image}" alt="" loading="lazy">
+      <img class="main" src="images/${imgs[0]}" alt="" loading="lazy">
       <span class="no">${no}</span>
+      ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((f, k) =>
+        `<img src="images/${f}" data-src="images/${f}" class="${k ? "" : "on"}" alt="" loading="lazy">`).join("")}</div>` : ""}
     </div>
     <div class="fields">
-      <div class="no-inline">No. ${no}</div>
+      <div class="no-inline">No. ${no}${p.alias ? `<span class="alias">（含 ${p.alias.join("、")}）</span>` : ""}</div>
       ${FIELDS.filter(f => !f.stock).map(f => `
         <div>
           <label>${f.label}</label>
@@ -142,7 +161,7 @@ products.forEach((p, i) => {
       </div>
       <div class="meta"></div>
     </div>`;
-  $list.appendChild(el);
+  (p.section === "gift" ? $gifts : $list).appendChild(el);
 
   inputs[p.id] = {};
   el.querySelectorAll("input").forEach(inp => {
@@ -160,7 +179,12 @@ products.forEach((p, i) => {
     });
     inp.addEventListener("blur", () => { clearTimeout(timer); commit(p.id, key, inp); });
   });
-  el.querySelector("img").addEventListener("click", e => openLightbox(e.target.src));
+  const $main = el.querySelector("img.main");
+  $main.addEventListener("click", () => openLightbox($main.src));
+  el.querySelectorAll(".thumbs img").forEach(t => t.addEventListener("click", () => {
+    $main.src = t.dataset.src;
+    el.querySelectorAll(".thumbs img").forEach(x => x.classList.toggle("on", x === t));
+  }));
 });
 products.forEach(p => updateRemain(p.id));
 
