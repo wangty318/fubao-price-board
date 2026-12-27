@@ -39,6 +39,10 @@
   .stock .remain { display: block; border: 1px dashed var(--line); border-radius: 6px; background: #f4f8f6; color: var(--accent); font-weight: 700; }
   .stock .remain.out { background: #fdecea; color: var(--warn); }
   .imgwrap { position: relative; }
+  body:not(.show-soldout) .item.soldout { display: none !important; }
+  .show-soldout .item.soldout { opacity: .55; }
+  #toggleSold { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  #toggleSold.on { border-color: var(--accent); color: var(--accent); }
   .no { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; }
   .no-inline { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out; }
@@ -54,6 +58,7 @@
   <h1>商品定價共編</h1>
   <div class="toolbar">
     <input id="search" placeholder="搜尋編號或商品名…">
+    <button id="toggleSold" type="button" hidden></button>
     <span id="status" class="status">連線中…</span>
   </div>
 </header>
@@ -187,6 +192,7 @@ ordered.forEach((p, i) => {
   }));
 });
 products.forEach(p => updateRemain(p.id));
+setTimeout(refreshSoldOut, 0);
 
 // 剩下 = 總數 − 賣出（自動計算，不存資料庫）
 function updateRemain(id) {
@@ -199,6 +205,34 @@ function updateRemain(id) {
   out.textContent = r <= 0 ? (r === 0 ? "0 售完" : r + " 超賣") : r;
   out.className = "remain" + (r <= 0 ? " out" : "");
 }
+
+// 售完（剩下 ≤ 0）自動隱藏；正在編輯的那張先不藏，離開欄位後才藏
+const $toggle = document.getElementById("toggleSold");
+let showSold = false;
+function isSoldOut(id) {
+  const t = inputs[id].total.value.trim();
+  if (t === "") return false;
+  const r = Number(t) - Number(inputs[id].sold.value.trim() || 0);
+  return !Number.isNaN(r) && r <= 0;
+}
+function refreshSoldOut() {
+  let n = 0;
+  document.querySelectorAll(".item").forEach(el => {
+    const so = isSoldOut(el.dataset.id);
+    if (so) n++;
+    if (so && el.contains(document.activeElement)) return;
+    el.classList.toggle("soldout", so);
+  });
+  $toggle.hidden = n === 0;
+  $toggle.textContent = showSold ? `隱藏售完（${n}）` : `顯示售完（${n}）`;
+  $toggle.classList.toggle("on", showSold);
+  document.body.classList.toggle("show-soldout", showSold);
+  // 贈品全部售完就連標題一起藏
+  const giftsLeft = [...$gifts.children].some(el => showSold || !el.classList.contains("soldout"));
+  $giftHead.style.display = $gifts.children.length && giftsLeft ? "" : "none";
+}
+$toggle.addEventListener("click", () => { showSold = !showSold; refreshSoldOut(); });
+document.addEventListener("focusout", () => setTimeout(refreshSoldOut, 0));
 
 const lastSaved = {};
 async function commit(id, key, inp) {
@@ -232,6 +266,7 @@ backend.subscribe((id, data) => {
     setTimeout(() => inp.classList.remove("flash"), 800);
   });
   updateRemain(id);
+  refreshSoldOut();
   if (data.updatedAt?.toDate) {
     row.name.closest(".fields").querySelector(".meta").textContent =
       "最後更新 " + data.updatedAt.toDate().toLocaleString("zh-TW", { hour12: false });
